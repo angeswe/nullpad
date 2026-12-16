@@ -13,11 +13,14 @@ RUN mkdir -p src tests && \
     echo "fn main() {}" > src/main.rs && \
     touch src/lib.rs tests/integration.rs && \
     cargo build --release --locked && \
-    rm -rf src target/release/nullpad target/release/deps/nullpad-* target/release/deps/libnullpad-* target/release/.fingerprint/nullpad-*
+    rm -rf src
 
 # Copy source code and build for real
+# COPY keeps file times older than the stub build, so without touch cargo ships the stub.
 COPY src ./src
-RUN cargo build --release --locked
+RUN touch src/main.rs src/lib.rs && \
+    cargo build --release --locked && \
+    grep -q "Starting nullpad" target/release/nullpad
 
 # Stage 2: Runtime
 # To update: docker pull debian:bookworm-slim && docker inspect --format='{{index .RepoDigests 0}}' debian:bookworm-slim

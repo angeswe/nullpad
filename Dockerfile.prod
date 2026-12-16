@@ -27,11 +27,14 @@ RUN mkdir -p src tests && \
     echo "fn main() {}" > src/main.rs && \
     touch src/lib.rs tests/integration.rs && \
     cargo build --release --locked --target aarch64-unknown-linux-gnu && \
-    rm -rf src target/aarch64-unknown-linux-gnu/release/nullpad target/aarch64-unknown-linux-gnu/release/deps/nullpad-* target/aarch64-unknown-linux-gnu/release/.fingerprint/nullpad-*
+    rm -rf src
 
 # Copy source code and build for real
+# COPY keeps file times older than the stub build, so without touch cargo ships the stub.
 COPY src ./src
-RUN cargo build --release --locked --target aarch64-unknown-linux-gnu
+RUN touch src/main.rs src/lib.rs && \
+    cargo build --release --locked --target aarch64-unknown-linux-gnu && \
+    grep -q "Starting nullpad" target/aarch64-unknown-linux-gnu/release/nullpad
 
 # Stage 2: Assets — regenerate SRI hashes and stamp the build version.
 # Needs bash, perl and openssl, so it runs on a full Debian image. Nothing from
