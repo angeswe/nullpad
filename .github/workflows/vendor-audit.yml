@@ -88,6 +88,8 @@ jobs:
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
+          # No checkout in this job, so gh can't infer the repo from .git.
+          GH_REPO: ${{ github.repository }}
           REPORT: ${{ needs.check-versions.outputs.report }}
         run: |
           set -euo pipefail
